@@ -128,6 +128,7 @@ def test_request_sends_zdr_and_deny(monkeypatch):
     structure_exercise("popis cviku")
     body = calls["kwargs"]["json"]
     assert body["provider"] == {"zdr": True, "data_collection": "deny"}
+    assert body["max_tokens"] == llm.MAX_TOKENS
     assert body["response_format"]["type"] == "json_schema"
     assert calls["url"] == llm.OPENROUTER_URL
 

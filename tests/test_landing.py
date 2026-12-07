@@ -3,6 +3,7 @@ import html
 import pytest
 
 from cviky.backends import MAX_FAILURES, WINDOW_SECONDS
+from cviky.models import Exercise, Invite
 
 
 @pytest.mark.django_db
@@ -72,9 +73,26 @@ def test_landing_shows_sample_exercise_card_with_illustrations(client):
 
 @pytest.mark.django_db
 def test_pages_send_cookieless_visit_counts_to_goatcounter(client):
-    tag = 'data-goatcounter="https://cviky.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+    tag = 'data-goatcounter="https://cviky.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" integrity='
     assert tag in client.get("/").content.decode()
     assert tag in client.get("/prihlaseni/").content.decode()
+
+
+@pytest.mark.django_db
+def test_visit_counts_carry_no_exercise_names_search_words_or_invite_tokens(client, django_user_model):
+    invite = Invite.objects.create()
+    register = client.get(f"/registrace/{invite.token}/")
+    assert """data-goatcounter-settings='{"path": "/register", "title": "register"}'""" in register.content.decode()
+    assert register["Referrer-Policy"] == "strict-origin"
+
+    user = django_user_model.objects.create_user("u", password="x")
+    client.force_login(user)
+    exercise = Exercise.objects.create(user=user, title="Bolavá bederní páteř")
+    detail = client.get(f"/cviky/{exercise.pk}/").content.decode()
+    assert """data-goatcounter-settings='{"path": "/exercise_detail", "title": "exercise_detail"}'""" in detail
+    assert "goatcounter" not in client.get("/cviky/?q=páteř").content.decode()
+    # The installed app and reminders open "/?app"; those visits stay counted.
+    assert "count.v5.js" in client.get("/?app").content.decode()
 
 
 @pytest.mark.django_db
@@ -83,6 +101,7 @@ def test_pages_send_csp_and_inline_scripts_carry_its_nonce(client):
     csp = response["Content-Security-Policy"]
     assert "default-src 'self'" in csp
     assert "frame-ancestors 'none'" in csp
+    assert "microphone=()" in response["Permissions-Policy"]
     nonce = csp.split("'nonce-")[1].split("'")[0]
     assert response.content.decode().count(f'nonce="{nonce}"') == 2
     assert 'src="//' not in response.content.decode()
