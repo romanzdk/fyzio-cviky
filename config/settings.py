@@ -34,6 +34,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    "config.middleware.permissions_policy",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -112,6 +113,9 @@ VAPID_SUBJECT = _vapid_subject(DEBUG)
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 365
 # The privacy page promises only the session and CSRF cookies.
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+# Keeps document.referrer (which GoatCounter reads) free of paths and search words.
+SECURE_REFERRER_POLICY = "strict-origin"
 
 GOATCOUNTER = "https://cviky.goatcounter.com"
 SECURE_CSP = {

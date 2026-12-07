@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 TIMEOUT = httpx.Timeout(20.0, connect=5.0)
+# Cost cap per call; generous because reasoning models spend it too.
+MAX_TOKENS = 8000
 
 AREA_KEYS = [key for key, _ in AREAS]
 POSITION_KEYS = [key for key, _ in POSITIONS]
@@ -93,6 +95,7 @@ def structure_exercise(text: str) -> ExerciseDraft:
 
     payload = {
         "model": model,
+        "max_tokens": MAX_TOKENS,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": text},

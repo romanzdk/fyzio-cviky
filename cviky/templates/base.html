@@ -59,7 +59,10 @@
     navigator.serviceWorker.register('/sw.js');
   }
 </script>
-<script nonce="{{ csp_nonce }}" data-goatcounter="https://cviky.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{# count.js always sends the query string (search words), and by default the path (invite token) and the title (exercise name). #}
+{% if page != "exercise_list" or not request.GET %}
+<script nonce="{{ csp_nonce }}"{% if user.is_authenticated or page == "register" %} data-goatcounter-settings='{"path": "/{{ page }}", "title": "{{ page }}"}'{% endif %} data-goatcounter="https://cviky.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ" crossorigin="anonymous"></script>
+{% endif %}
 </body>
 {% endwith %}
 </html>
