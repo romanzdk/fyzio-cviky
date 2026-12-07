@@ -46,13 +46,19 @@ class SeriesForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("remind_at") and not cleaned.get("weekdays"):
-            raise forms.ValidationError(
-                "Vyber aspoň jeden den, jinak připomínka nepřijde."
-            )
+            raise forms.ValidationError("Vyber aspoň jeden den, jinak připomínka nepřijde.")
         return cleaned
 
 
 class ProfileForm(forms.Form):
-    neglect_days = forms.IntegerField(
-        min_value=1, max_value=60, label="Dlouho nedělané (dny)"
-    )
+    neglect_days = forms.IntegerField(min_value=1, max_value=60, label="Dlouho nedělané (dny)")
+
+
+class DeleteAccountForm(forms.Form):
+    confirm = forms.CharField(label="Napiš slovo SMAZAT", max_length=20)
+
+    def clean_confirm(self):
+        value = self.cleaned_data["confirm"].strip()
+        if value.casefold() != "smazat":
+            raise forms.ValidationError("Napiš slovo SMAZAT.")
+        return value
