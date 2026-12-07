@@ -26,7 +26,7 @@ Django 6 · Python 3.14 · PostgreSQL (`unaccent`) · server-rendered templates,
 
 ## Run locally
 
-Requires Python 3.14, [uv](https://docs.astral.sh/uv/) and a local PostgreSQL.
+Requires Python 3.15, [uv](https://docs.astral.sh/uv/) and a local PostgreSQL.
 
 ```sh
 createdb fyzio_cviky
