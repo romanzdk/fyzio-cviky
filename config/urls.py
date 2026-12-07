@@ -18,6 +18,7 @@ urlpatterns = [
     path("soukromi/", today.privacy, name="privacy"),
     path("hotovo/", today.toggle, name="toggle"),
     path("profil/", profile.profile, name="profile"),
+    path("profil/smazat/", profile.delete_account, name="account_delete"),
     path("prihlaseni/", LoginView.as_view(), name="login"),
     path("odhlaseni/", LogoutView.as_view(), name="logout"),
     path("registrace/<uuid:token>/", auth.register, name="register"),

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Smazat účet{% endblock %}
+
+{% block content %}
+<h1>Smazat účet</h1>
+<div class="card">
+  <p>Smažu účet „{{ user.username }}“ a všechna tvoje data: cviky (i s původním diktovaným textem), série, historii odkliknutí a odběr upozornění. Hned po smazání tě odhlásím.</p>
+  <p class="hint">Nejde to vrátit. Zálohy databáze se přepisují průběžně.</p>
+</div>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn danger">Smazat účet nadobro</button>
+</form>
+<a class="btn ghost" href="{% url 'profile' %}">Zrušit</a>
+{% endblock %}

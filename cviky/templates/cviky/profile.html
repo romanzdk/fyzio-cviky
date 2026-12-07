@@ -34,4 +34,6 @@
   {% csrf_token %}
   <button type="submit" class="btn ghost">Odhlásit se</button>
 </form>
+
+<a class="btn danger" href="{% url 'account_delete' %}">Smazat účet</a>
 {% endblock %}
