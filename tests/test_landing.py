@@ -125,3 +125,8 @@ def test_privacy_page_matches_login_throttle(client):
     page = html.unescape(client.get("/soukromi/").content.decode())
     assert f"nejvýš {WINDOW_SECONDS // 60} minut" in page
     assert f"Po {MAX_FAILURES} chybných pokusech" in page
+
+
+def test_privacy_page_says_account_can_be_deleted_in_profile(client):
+    page = html.unescape(client.get("/soukromi/").content.decode())
+    assert "tlačítkem Smazat účet. Smaže se to hned." in page
