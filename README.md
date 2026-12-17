@@ -67,7 +67,7 @@ uv run ruff check .
 
 ## Deployment and operations
 
-Production runs with `deploy/docker-compose.yml` (web, reminder scheduler, Postgres) behind Caddy; every push to `main` is tested, built and deployed by `.github/workflows/ci.yml`. The full operations runbook — deploy by hand, roll back, backups, troubleshooting, moving to a new server, removing the app — is in [docs/provoz.md](docs/provoz.md) (Czech).
+Production runs on a home server with `deploy/docker-compose.yml` (web, reminder scheduler, Postgres, and a Cloudflare Tunnel that publishes `cviky.romanzdk.com` without open ports). Every push to `main` is tested and built into `ghcr.io/romanzdk/fyzio-cviky` by `.github/workflows/ci.yml`; on the server the systemd timer in `deploy/systemd/` pulls the repo and the image every 5 minutes. The full operations runbook — deploy by hand, roll back, backups, troubleshooting, moving to a new machine, removing the app — is in [docs/provoz.md](docs/provoz.md) (Czech).
 
 ## License
 

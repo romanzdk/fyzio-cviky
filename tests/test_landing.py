@@ -110,7 +110,8 @@ def test_pages_send_csp_and_inline_scripts_carry_its_nonce(client):
 @pytest.mark.django_db
 def test_privacy_page_is_public_and_linked(client, django_user_model):
     page = html.unescape(client.get("/soukromi/").content.decode())
-    for fact in ("Roman Žydyk", "mailto:romanzdk@gmail.com", "Helsinkách", "OpenRouter", "GoatCounter", "uoou.gov.cz"):
+    facts = ("Roman Žydyk", "mailto:romanzdk@gmail.com", "České republice", "Cloudflare", "OpenRouter", "GoatCounter")
+    for fact in (*facts, "uoou.gov.cz"):
         assert fact in page
     assert "standardní smluvní doložky EU (SCC)" in page
     assert 'href="/soukromi/"' in client.get("/").content.decode()

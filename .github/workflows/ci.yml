@@ -46,37 +46,3 @@ jobs:
             ghcr.io/romanzdk/fyzio-cviky:latest
             ghcr.io/romanzdk/fyzio-cviky:${{ github.sha }}
 
-  deploy:
-    needs: image
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
-    runs-on: ubuntu-latest
-    permissions: {contents: read, packages: read}
-    concurrency: {group: deploy, cancel-in-progress: false}
-    env:
-      HOST: esk@${{ vars.DEPLOY_HOST }}
-      IMAGE: ghcr.io/romanzdk/fyzio-cviky:${{ github.sha }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: SSH key
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-      - name: Copy compose file
-        run: scp deploy/docker-compose.yml "$HOST:/opt/cviky/"
-      - name: Pull image and restart
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
-          ssh "$HOST" "CVIKY_IMAGE=$IMAGE bash -s" <<'SH'
-            set -e
-            cd /opt/cviky
-            trap 'docker logout ghcr.io >/dev/null' EXIT
-            docker network inspect cviky >/dev/null 2>&1 || docker network create cviky
-            docker compose pull web
-            docker compose up -d --wait db
-            docker compose up -d --remove-orphans
-            docker tag "$CVIKY_IMAGE" ghcr.io/romanzdk/fyzio-cviky:latest
-          SH
-      - name: Health check
-        if: vars.DEPLOY_URL != ''
-        run: curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "${{ vars.DEPLOY_URL }}/healthz"
