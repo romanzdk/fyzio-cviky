@@ -1,0 +1,11 @@
+[Unit]
+Description=Cviky: pull the repo and the latest image, restart what changed
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/apps/cviky/deploy
+ExecStart=/usr/bin/git -C %h/apps/cviky pull -q --ff-only
+ExecStart=/usr/bin/docker compose pull -q
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStartPost=/usr/bin/docker image prune -f

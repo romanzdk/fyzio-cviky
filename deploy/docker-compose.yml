@@ -1,4 +1,5 @@
-# /opt/cviky on the Vozopis server. Caddy from /opt/esk reaches `web` over the shared external network `cviky`.
+# ~/apps/cviky/deploy on the home VM `aplikace` (a clone of this repo; .env next to this file).
+# The public address cviky.romanzdk.com reaches `web` through the Cloudflare tunnel `aplikace-cviky` (no open ports).
 x-logging: &logging
   driver: json-file
   options: {max-size: 10m, max-file: "3"}
@@ -29,9 +30,6 @@ services:
     mem_limit: 256m
     depends_on:
       db: {condition: service_healthy}
-    networks:
-      default: {}
-      cviky: {aliases: [cviky-web]}
 
   scheduler:
     image: ${CVIKY_IMAGE:-ghcr.io/romanzdk/fyzio-cviky:latest}
@@ -44,9 +42,16 @@ services:
     mem_limit: 128m
     depends_on: [web]
 
-networks:
-  cviky:
-    external: true
+  # Public hostname and its target (http://web:8000) are configured on the tunnel in the Cloudflare dashboard.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.1
+    logging: *logging
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    mem_limit: 64m
+    depends_on: [web]
 
 volumes:
   pgdata:
